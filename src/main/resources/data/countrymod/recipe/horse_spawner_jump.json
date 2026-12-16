@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:saddle",
+    "minecraft:potion",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "minecraft:saddle",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "countrymod_item": "horse_spawner",
+        "has_jump_boost": true
+      },
+      "minecraft:custom_name": {
+        "text": "Custom Horse Spawner",
+        "color": "light_purple",
+        "italic": false,
+        "bold": true
+      },
+      "minecraft:enchantment_glint_override": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "countrymod",
+	"version": "${version}",
+	"name": "Country Mod",
+	"description": "Server-side Fabric mod for Minecraft 26.3 adding Country Tool, Village Spawning, Watchtowers, Custom Speed Horses, and Player Trading with 0-100 item values.",
+	"authors": [
+		"CountryMod"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.countrymod.CountryMod"
+		]
+	},
+	"mixins": [
+		"countrymod.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
