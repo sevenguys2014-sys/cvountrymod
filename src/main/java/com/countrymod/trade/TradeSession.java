@@ -8,10 +8,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -68,7 +69,7 @@ public class TradeSession {
 	}
 
 	private void refreshControls() {
-		ItemStack divider = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
+		ItemStack divider = new ItemStack(Items.GLASS_PANE);
 		divider.set(DataComponents.CUSTOM_NAME, Component.literal(" "));
 
 		for (int row = 0; row < 6; row++) {
@@ -99,7 +100,7 @@ public class TradeSession {
 		sharedContainer.setItem(22, summary);
 
 		// Player 1 Ready button (Slot 45)
-		ItemStack p1Btn = new ItemStack(p1Ready ? Items.LIME_WOOL : Items.RED_WOOL);
+		ItemStack p1Btn = new ItemStack(p1Ready ? Items.EMERALD_BLOCK : Items.REDSTONE_BLOCK);
 		p1Btn.set(DataComponents.CUSTOM_NAME,
 				Component.literal(player1.getName().getString() + ": " + (p1Ready ? "READY" : "Not Ready"))
 						.withStyle(s -> s.withColor(p1Ready ? ChatFormatting.GREEN : ChatFormatting.RED).withBold(true).withItalic(false)));
@@ -112,7 +113,7 @@ public class TradeSession {
 		sharedContainer.setItem(49, cancelBtn);
 
 		// Player 2 Ready button (Slot 53)
-		ItemStack p2Btn = new ItemStack(p2Ready ? Items.LIME_WOOL : Items.RED_WOOL);
+		ItemStack p2Btn = new ItemStack(p2Ready ? Items.EMERALD_BLOCK : Items.REDSTONE_BLOCK);
 		p2Btn.set(DataComponents.CUSTOM_NAME,
 				Component.literal(player2.getName().getString() + ": " + (p2Ready ? "READY" : "Not Ready"))
 						.withStyle(s -> s.withColor(p2Ready ? ChatFormatting.GREEN : ChatFormatting.RED).withBold(true).withItalic(false)));
@@ -149,7 +150,14 @@ public class TradeSession {
 		return -1;
 	}
 
-	void handleMenuClick(ServerPlayer clicker, boolean isP1, int slotId, ClickType clickType, ChestMenu menu) {
+	private static void giveOrDrop(ServerPlayer player, ItemStack stack) {
+		if (!player.getInventory().add(stack)) {
+			ItemEntity entity = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
+			player.level().addFreshEntity(entity);
+		}
+	}
+
+	void handleMenuClick(ServerPlayer clicker, boolean isP1, int slotId, ContainerInput containerInput, ChestMenu menu) {
 		if (closed) return;
 
 		if (slotId == 49) {
@@ -175,9 +183,7 @@ public class TradeSession {
 				if (!offered.isEmpty()) {
 					ItemStack clean = ItemValueCalculator.stripTradeValueLore(offered);
 					sharedContainer.setItem(slotId, ItemStack.EMPTY);
-					if (!clicker.getInventory().add(clean)) {
-						clicker.drop(clean, false);
-					}
+					giveOrDrop(clicker, clean);
 					p1Ready = false;
 					p2Ready = false;
 					refreshControls();
@@ -215,10 +221,7 @@ public class TradeSession {
 		for (int s : P1_SLOTS) {
 			ItemStack stack = sharedContainer.getItem(s);
 			if (!stack.isEmpty()) {
-				ItemStack clean = ItemValueCalculator.stripTradeValueLore(stack);
-				if (!player2.getInventory().add(clean)) {
-					player2.drop(clean, false);
-				}
+				giveOrDrop(player2, ItemValueCalculator.stripTradeValueLore(stack));
 				sharedContainer.setItem(s, ItemStack.EMPTY);
 			}
 		}
@@ -227,10 +230,7 @@ public class TradeSession {
 		for (int s : P2_SLOTS) {
 			ItemStack stack = sharedContainer.getItem(s);
 			if (!stack.isEmpty()) {
-				ItemStack clean = ItemValueCalculator.stripTradeValueLore(stack);
-				if (!player1.getInventory().add(clean)) {
-					player1.drop(clean, false);
-				}
+				giveOrDrop(player1, ItemValueCalculator.stripTradeValueLore(stack));
 				sharedContainer.setItem(s, ItemStack.EMPTY);
 			}
 		}
@@ -253,10 +253,7 @@ public class TradeSession {
 		for (int s : P1_SLOTS) {
 			ItemStack stack = sharedContainer.getItem(s);
 			if (!stack.isEmpty()) {
-				ItemStack clean = ItemValueCalculator.stripTradeValueLore(stack);
-				if (!player1.getInventory().add(clean)) {
-					player1.drop(clean, false);
-				}
+				giveOrDrop(player1, ItemValueCalculator.stripTradeValueLore(stack));
 				sharedContainer.setItem(s, ItemStack.EMPTY);
 			}
 		}
@@ -265,10 +262,7 @@ public class TradeSession {
 		for (int s : P2_SLOTS) {
 			ItemStack stack = sharedContainer.getItem(s);
 			if (!stack.isEmpty()) {
-				ItemStack clean = ItemValueCalculator.stripTradeValueLore(stack);
-				if (!player2.getInventory().add(clean)) {
-					player2.drop(clean, false);
-				}
+				giveOrDrop(player2, ItemValueCalculator.stripTradeValueLore(stack));
 				sharedContainer.setItem(s, ItemStack.EMPTY);
 			}
 		}
@@ -290,9 +284,9 @@ public class TradeSession {
 		}
 
 		@Override
-		public void clicked(int slotId, int button, ClickType clickType, Player player) {
+		public void clicked(int slotId, int button, ContainerInput containerInput, Player player) {
 			if (player instanceof ServerPlayer serverPlayer) {
-				session.handleMenuClick(serverPlayer, isP1, slotId, clickType, this);
+				session.handleMenuClick(serverPlayer, isP1, slotId, containerInput, this);
 			}
 			broadcastChanges();
 		}

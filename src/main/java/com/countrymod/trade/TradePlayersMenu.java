@@ -26,7 +26,7 @@ public final class TradePlayersMenu {
 					SimpleContainer container = new SimpleContainer(27);
 					ServerGuiMenu menu = ServerGuiMenu.threeRows(containerId, playerInventory, container);
 
-					ItemStack filler = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
+					ItemStack filler = new ItemStack(Items.GLASS_PANE);
 					filler.set(DataComponents.CUSTOM_NAME, Component.literal(" "));
 					for (int i = 0; i < 27; i++) {
 						menu.setButton(i, filler.copy(), null);

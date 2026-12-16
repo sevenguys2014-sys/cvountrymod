@@ -12,7 +12,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -33,7 +33,7 @@ public final class HorseSpeedMenu {
 					SimpleContainer container = new SimpleContainer(27);
 					ServerGuiMenu menu = ServerGuiMenu.threeRows(containerId, playerInventory, container);
 
-					ItemStack filler = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
+					ItemStack filler = new ItemStack(Items.GLASS_PANE);
 					filler.set(DataComponents.CUSTOM_NAME, Component.literal(" "));
 					for (int i = 0; i < 27; i++) {
 						menu.setButton(i, filler.copy(), null);
@@ -89,7 +89,7 @@ public final class HorseSpeedMenu {
 			player.closeContainer();
 
 			ServerLevel level = player.level();
-			Horse horse = EntityType.HORSE.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+			Horse horse = EntityTypes.HORSE.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
 			if (horse != null) {
 				horse.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0f);
 				horse.tameWithName(player);

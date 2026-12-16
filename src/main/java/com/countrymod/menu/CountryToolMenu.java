@@ -37,7 +37,7 @@ public final class CountryToolMenu {
 	}
 
 	private static void populate(ServerGuiMenu menu, ServerPlayer player) {
-		ItemStack filler = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
+		ItemStack filler = new ItemStack(Items.GLASS_PANE);
 		filler.set(DataComponents.CUSTOM_NAME, Component.literal(" "));
 		for (int i = 0; i < 27; i++) {
 			menu.setButton(i, filler.copy(), null);
@@ -83,7 +83,7 @@ public final class CountryToolMenu {
 
 				ItemStack reward = CustomItems.createVillagerSpawnThing();
 				if (!pInv.add(reward)) {
-					p.drop(reward, false);
+					p.spawnAtLocation(p.level(), reward);
 				}
 				p.level().playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.8f, 1.2f);
 				p.sendSystemMessage(Component.literal("Crafted Villager Spawn Thing!").withStyle(ChatFormatting.GREEN));
@@ -111,7 +111,7 @@ public final class CountryToolMenu {
 			if (CustomItems.consumeItems(pInv, Items.COBBLESTONE, STACK_3)) {
 				ItemStack reward = CustomItems.createWatchtower();
 				if (!pInv.add(reward)) {
-					p.drop(reward, false);
+					p.spawnAtLocation(p.level(), reward);
 				}
 				p.level().playSound(null, p.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.8f, 1.0f);
 				p.sendSystemMessage(Component.literal("Crafted Watchtower!").withStyle(ChatFormatting.AQUA));

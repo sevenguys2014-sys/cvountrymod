@@ -5,7 +5,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 public class ServerGuiMenu extends ChestMenu {
-	private final Map<Integer, BiConsumer<ServerPlayer, ClickType>> clickHandlers = new HashMap<>();
+	private final Map<Integer, BiConsumer<ServerPlayer, ContainerInput>> clickHandlers = new HashMap<>();
 
 	public ServerGuiMenu(MenuType<?> menuType, int containerId, Inventory playerInventory, SimpleContainer container, int rows) {
 		super(menuType, containerId, playerInventory, container, rows);
@@ -28,7 +28,7 @@ public class ServerGuiMenu extends ChestMenu {
 		return new ServerGuiMenu(MenuType.GENERIC_9x6, containerId, playerInventory, container, 6);
 	}
 
-	public void setButton(int slot, ItemStack icon, BiConsumer<ServerPlayer, ClickType> onClick) {
+	public void setButton(int slot, ItemStack icon, BiConsumer<ServerPlayer, ContainerInput> onClick) {
 		getContainer().setItem(slot, icon);
 		if (onClick != null) {
 			clickHandlers.put(slot, onClick);
@@ -38,24 +38,22 @@ public class ServerGuiMenu extends ChestMenu {
 	}
 
 	@Override
-	public void clicked(int slotId, int button, ClickType clickType, Player player) {
+	public void clicked(int slotId, int button, ContainerInput containerInput, Player player) {
 		if (slotId >= 0 && slotId < getContainer().getContainerSize()) {
 			if (player instanceof ServerPlayer serverPlayer) {
-				BiConsumer<ServerPlayer, ClickType> handler = clickHandlers.get(slotId);
+				BiConsumer<ServerPlayer, ContainerInput> handler = clickHandlers.get(slotId);
 				if (handler != null) {
-					handler.accept(serverPlayer, clickType);
+					handler.accept(serverPlayer, containerInput);
 				}
 			}
-			// Always prevent taking/moving GUI items
 			broadcastChanges();
 			return;
 		}
-		// Prevent shift-clicking items from player inventory into the GUI
-		if (clickType == ClickType.QUICK_MOVE) {
+		if (containerInput == ContainerInput.QUICK_MOVE) {
 			broadcastChanges();
 			return;
 		}
-		super.clicked(slotId, button, clickType, player);
+		super.clicked(slotId, button, containerInput, player);
 	}
 
 	@Override
